@@ -4,7 +4,7 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { NoticeProvider } from "./context/NoticeContext";
 
 import UserNoticeBoard from "./pages/users/UserNoticeBoard";
-
+import Home from "./pages/Home";
 import DashboardLayout from "./components/layout/DashboardLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import PublishNotice from "./pages/admin/PublishNotice";
