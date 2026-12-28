@@ -39,7 +39,10 @@ function App() {
               </DashboardLayout>
             }
           />
-
+          <Route
+            path="/"
+            element={<Home />}
+          />
           <Route
             path="/admin/reports"
             element={
