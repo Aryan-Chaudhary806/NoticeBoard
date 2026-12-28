@@ -1,0 +1,95 @@
+
+import {
+  LayoutDashboard,
+  FilePlus2,
+  ClipboardList,
+  Eye,
+  LogOut,
+  GraduationCap,
+} from "lucide-react";
+
+function Sidebar() {
+  const menuItems = [
+    {
+      name: "Dashboard",
+      icon: LayoutDashboard,
+      path: "/admin",
+    },
+    {
+      name: "Publish Notice",
+      icon: FilePlus2,
+      path: "/admin/publish",
+    },
+    {
+      name: "BOD Reports",
+      icon: ClipboardList,
+      path: "/admin/reports",
+    },
+    {
+      name: "Notice Viewer",
+      icon: Eye,
+      path: "/admin/notices",
+    },
+  ];
+
+  return (
+    <aside className="w-64 min-h-screen bg-white border-r border-gray-200 flex flex-col">
+
+      {/* College Branding */}
+      <div className="h-20 flex items-center gap-3 px-6 border-b border-gray-100">
+        <div className="bg-green-600 p-2 rounded-lg">
+          <GraduationCap size={26} className="text-white" />
+        </div>
+
+        <div>
+          <h1 className="font-bold text-gray-800 text-sm">
+            College Portal
+          </h1>
+          <p className="text-xs text-gray-500">
+            Notice Management
+          </p>
+        </div>
+      </div>
+
+      {/* Navigation */}
+      <nav className="flex-1 px-4 py-6">
+
+        <p className="text-xs font-semibold text-gray-400 uppercase mb-4 px-3">
+          Main Menu
+        </p>
+
+        <div className="space-y-2">
+          {menuItems.map((item) => {
+            const Icon = item.icon;
+
+            return (
+              <a
+                key={item.name}
+                href={item.path}
+                className="flex items-center gap-3 px-3 py-3 rounded-lg text-gray-600 hover:bg-green-50 hover:text-green-700 transition"
+              >
+                <Icon size={20} />
+                <span className="text-sm font-medium">
+                  {item.name}
+                </span>
+              </a>
+            );
+          })}
+        </div>
+      </nav>
+
+      {/* Logout */}
+      <div className="p-4 border-t border-gray-100">
+        <button className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-red-500 hover:bg-red-50 transition">
+          <LogOut size={20} />
+          <span className="text-sm font-medium">
+            Logout
+          </span>
+        </button>
+      </div>
+
+    </aside>
+  );
+}
+
+export default Sidebar;
