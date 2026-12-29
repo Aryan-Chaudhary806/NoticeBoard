@@ -5,6 +5,8 @@ import { NoticeProvider } from "./context/NoticeContext";
 
 import UserNoticeBoard from "./pages/users/UserNoticeBoard";
 
+import Home from "./pages/home/home";
+import Login from "./pages/auth/login";
 import DashboardLayout from "./components/layout/DashboardLayout";
 import AdminDashboard from "./pages/admin/AdminDashboard";
 import PublishNotice from "./pages/admin/PublishNotice";
@@ -22,6 +24,21 @@ function App() {
     <BrowserRouter>
       <NoticeProvider>
         <Routes>
+           <Route
+            path="/"
+            element={<Home />}
+          />
+
+          <Route
+            path="/home"
+            element={<Home />}
+          />
+
+          <Route
+           path="/login"
+           element={<Login />}
+          />  
+
           <Route
             path="/admin"
             element={
@@ -39,7 +56,7 @@ function App() {
               </DashboardLayout>
             }
           />
-
+         
           <Route
             path="/admin/reports"
             element={
