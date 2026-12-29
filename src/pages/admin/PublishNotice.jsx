@@ -1,5 +1,6 @@
+import { API_ENDPOINTS } from "../../service/api";
 
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { useEditor, EditorContent } from "@tiptap/react";
 import StarterKit from "@tiptap/starter-kit";
 import { Table } from "@tiptap/extension-table";
@@ -23,14 +24,35 @@ import { useNotices } from "../../context/NoticeContext";
 function PublishNotice() {
   const { addNotice } = useNotices();
 
-  const departments = [
-    "CSIT",
-    "BCA",
-    "BIM",
-    "BBS",
-    "BHM",
-    "Administration",
-  ];
+  const [departments, setDepartments] = useState([]);
+  const [loadingDepartments, setLoadingDepartments] = useState(true);
+  const [departmentError, setDepartmentError] = useState("");
+
+  useEffect(() => {
+  const fetchDepartments = async () => {
+    try {
+      setLoadingDepartments(true);
+      setDepartmentError("");
+
+      const response = await fetch(API_ENDPOINTS.departments);
+
+      if (!response.ok) {
+        throw new Error("Failed to fetch departments");
+      }
+
+      const data = await response.json();
+
+      setDepartments(data);
+    } catch (error) {
+      console.error("Department API Error:", error);
+      setDepartmentError("Unable to load departments.");
+    } finally {
+      setLoadingDepartments(false);
+    }
+  };
+
+  fetchDepartments();
+}, []);
 
   const [selectedDepartments, setSelectedDepartments] = useState([]);
   const [noticeDate, setNoticeDate] = useState(
@@ -149,37 +171,61 @@ function PublishNotice() {
       >
 
         {/* Departments */}
-        <div>
-          <label className="block text-sm font-semibold text-gray-700 mb-3">
-            Select Department(s)
-          </label>
+        {/* Departments */}
+<div>
+  <label className="block text-sm font-semibold text-gray-700 mb-3">
+    Select Department(s)
+  </label>
 
-          <div className="flex flex-wrap gap-3">
-            {departments.map((department) => {
-              const isSelected =
-                selectedDepartments.includes(department);
+  {loadingDepartments ? (
+    <p className="text-sm text-gray-500">
+      Loading departments...
+    </p>
+  ) : departmentError ? (
+    <div className="text-sm text-red-600">
+      {departmentError}
 
-              return (
-                <button
-                  key={department}
-                  type="button"
-                  onClick={() => toggleDepartment(department)}
-                  className={`px-6 py-3 rounded-lg border font-semibold text-sm transition ${
-                    isSelected
-                      ? "bg-green-600 text-white border-green-600"
-                      : "bg-white text-gray-700 border-gray-300 hover:border-green-500 hover:text-green-700"
-                  }`}
-                >
-                  {department}
-                </button>
-              );
-            })}
-          </div>
+      <button
+        type="button"
+        onClick={() => window.location.reload()}
+        className="ml-2 underline"
+      >
+        Reload
+      </button>
+    </div>
+  ) : departments.length === 0 ? (
+    <p className="text-sm text-gray-500">
+      No departments available.
+    </p>
+  ) : (
+    <div className="flex flex-wrap gap-3">
+      {departments.map((department) => {
+        const isSelected = selectedDepartments.includes(
+          department.name
+        );
 
-          <p className="text-xs text-gray-400 mt-3">
-            {selectedDepartments.length} department(s) selected
-          </p>
-        </div>
+        return (
+          <button
+            key={department.id}
+            type="button"
+            onClick={() => toggleDepartment(department.name)}
+            className={`px-6 py-3 rounded-lg border font-semibold text-sm transition ${
+              isSelected
+                ? "bg-green-600 text-white border-green-600"
+                : "bg-white text-gray-700 border-gray-300 hover:border-green-500 hover:text-green-700"
+            }`}
+          >
+            {department.name}
+          </button>
+        );
+      })}
+    </div>
+  )}
+
+  <p className="text-xs text-gray-400 mt-3">
+    {selectedDepartments.length} department(s) selected
+  </p>
+</div>
 
         {/* Date */}
         <div className="max-w-md">
