@@ -39,8 +39,12 @@ function BODSidebar() {
     <aside className="w-64 min-h-screen bg-white border-r border-gray-200 flex flex-col">
       {/* Branding */}
       <div className="h-20 flex items-center gap-3 px-6 border-b border-gray-100">
-        <div className="bg-green-600 p-2 rounded-xl">
-          <GraduationCap className="text-white" size={24} />
+        <div className="logo-container">
+          <img src="/logo.png" 
+          alt="Texas International College Logo" 
+           className="w-[55px] h-[55px] object-contain shrink-0"
+          />
+
         </div>
 
         <div>

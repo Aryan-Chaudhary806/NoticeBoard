@@ -45,8 +45,13 @@ function Sidebar() {
 
       {/* College Branding */}
       <div className="h-20 flex items-center gap-3 px-6 border-b border-gray-100">
-        <div className="bg-green-600 p-2 rounded-lg">
-          <GraduationCap size={26} className="text-white" />
+    
+        <div className="logo-container">
+          <img
+            src="/logo.png"
+            alt="Texas International College Logo"
+            className="w-[55px] h-[55px] object-contain shrink-0"
+          />
         </div>
 
         <div>

@@ -104,7 +104,12 @@ function UserNoticeBoard() {
 
           <div className="flex items-center gap-4">
             <div className="h-12 w-12 flex items-center justify-center rounded-xl bg-violet-50 text-violet-700">
-              <GraduationCap size={29} />
+            <div className="logo-container">
+                <img src="/logo.png" 
+                alt="Texas International College Logo"
+                 className="w-[55px] h-[55px] object-contain shrink-0"
+                  />
+            </div>
             </div>
 
             <div>
