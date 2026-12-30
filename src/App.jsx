@@ -3,7 +3,6 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 
 import { NoticeProvider } from "./context/NoticeContext";
 
-import UserNoticeBoard from "./pages/users/UserNoticeBoard";
 
 import Home from "./pages/home/home";
 import Login from "./pages/auth/login";
@@ -24,6 +23,8 @@ function App() {
     <BrowserRouter>
       <NoticeProvider>
         <Routes>
+          <Route path="/login" element={<Login />} />
+
            <Route
             path="/"
             element={<Home />}
@@ -101,7 +102,7 @@ function App() {
               </BODLayout>
             }
           />
-          <Route path="/users" element={<UserNoticeBoard />} />
+          
         </Routes>
       </NoticeProvider>
     </BrowserRouter>

@@ -8,7 +8,11 @@ import {
   GraduationCap,
 } from "lucide-react";
 
+import { useNavigate, NavLink } from "react-router-dom";
+
 function Sidebar() {
+  const navigate = useNavigate();
+
   const menuItems = [
     {
       name: "Dashboard",
@@ -32,6 +36,10 @@ function Sidebar() {
     },
   ];
 
+  const handleLogout = () => {
+    navigate("/login", { replace: true });
+  };
+
   return (
     <aside className="w-64 min-h-screen bg-white border-r border-gray-200 flex flex-col">
 
@@ -53,7 +61,6 @@ function Sidebar() {
 
       {/* Navigation */}
       <nav className="flex-1 px-4 py-6">
-
         <p className="text-xs font-semibold text-gray-400 uppercase mb-4 px-3">
           Main Menu
         </p>
@@ -63,16 +70,23 @@ function Sidebar() {
             const Icon = item.icon;
 
             return (
-              <a
+              <NavLink
                 key={item.name}
-                href={item.path}
-                className="flex items-center gap-3 px-3 py-3 rounded-lg text-gray-600 hover:bg-green-50 hover:text-green-700 transition"
+                to={item.path}
+                end={item.path === "/admin"}
+                className={({ isActive }) =>
+                  `flex items-center gap-3 px-3 py-3 rounded-lg transition ${
+                    isActive
+                      ? "bg-green-50 text-green-700"
+                      : "text-gray-600 hover:bg-green-50 hover:text-green-700"
+                  }`
+                }
               >
                 <Icon size={20} />
                 <span className="text-sm font-medium">
                   {item.name}
                 </span>
-              </a>
+              </NavLink>
             );
           })}
         </div>
@@ -80,7 +94,10 @@ function Sidebar() {
 
       {/* Logout */}
       <div className="p-4 border-t border-gray-100">
-        <button className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-red-500 hover:bg-red-50 transition">
+        <button
+          onClick={handleLogout}
+          className="w-full flex items-center gap-3 px-3 py-3 rounded-lg text-red-500 hover:bg-red-50 transition"
+        >
           <LogOut size={20} />
           <span className="text-sm font-medium">
             Logout

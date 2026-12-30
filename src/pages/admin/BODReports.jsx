@@ -1,5 +1,5 @@
 
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import {
   ClipboardList,
   Clock,
@@ -11,104 +11,190 @@ import {
   Download,
 } from "lucide-react";
 
-function BODReports() {
-  const [reports, setReports] = useState([
-    {
-      id: "RPT-001",
-      member: "Ram Sharma",
-      department: "CSIT",
-      reportType: "Notice-related",
-      relatedNotice: "Final Examination Routine",
-      title: "Incorrect examination date",
-      date: "2026-12-20",
-      pdfFileName: "examination-date-report.pdf",
-      status: "Pending",
-    },
-    {
-      id: "RPT-002",
-      member: "Sita Thapa",
-      department: "BCA",
-      reportType: "General",
-      relatedNotice: null,
-      title: "Missing laboratory facilities",
-      date: "2026-12-19",
-      pdfFileName: "laboratory-report.pdf",
-      status: "Reviewed",
-      adminResponse:
-        "Thank you. The administration has reviewed this report.",
-    },
-    {
-      id: "RPT-003",
-      member: "Hari Karki",
-      department: "BIM",
-      reportType: "Notice-related",
-      relatedNotice: "Department Examination Notice",
-      title: "Incorrect department information",
-      date: "2026-12-18",
-      pdfFileName: "department-information.pdf",
-      status: "Pending",
-    },
-    {
-      id: "RPT-004",
-      member: "Anita Rai",
-      department: "BBS",
-      reportType: "General",
-      relatedNotice: null,
-      title: "Academic improvement suggestion",
-      date: "2026-12-17",
-      pdfFileName: "academic-suggestion.pdf",
-      status: "Reviewed",
-      adminResponse:
-        "Your suggestion has been received and reviewed.",
-    },
-  ]);
+import { API_ENDPOINTS } from "../../service/api";
 
+function BODReports() {
+  const [reports, setReports] = useState([]);
   const [search, setSearch] = useState("");
   const [filter, setFilter] = useState("All");
   const [selectedReport, setSelectedReport] = useState(null);
-  const [adminResponse, setAdminResponse] = useState("");
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [pdfLoading, setPdfLoading] = useState(false);
+  const [pdfError, setPdfError] = useState("");
+  const [updatingStatus, setUpdatingStatus] = useState(false);
 
+  // Fetch reports from backend
+  const fetchReports = async () => {
+    setLoading(true);
+    setError("");
+
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await fetch(API_ENDPOINTS.retrieve, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(
+          data.message || "Unable to fetch submitted reports."
+        );
+      }
+
+      const reportList = Array.isArray(data) ? data : data.data || [];
+
+      setReports(
+        reportList.map((report) => ({
+          ...report,
+          status: report.status || "PENDING",
+        }))
+      );
+    } catch (err) {
+      console.error("Fetch reports error:", err);
+      setError(err.message || "Something went wrong.");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    fetchReports();
+  }, []);
+
+  // Summary counts
   const pending = reports.filter(
-    (report) => report.status === "Pending"
+    (report) => report.status?.toUpperCase() === "PENDING"
   ).length;
 
   const reviewed = reports.filter(
-    (report) => report.status === "Reviewed"
+    (report) => report.status?.toUpperCase() === "REVIEWED"
   ).length;
 
+  // Search and filter
   const filteredReports = useMemo(() => {
     return reports.filter((report) => {
+      const searchValue = search.toLowerCase();
+
       const matchesSearch =
-        report.member.toLowerCase().includes(search.toLowerCase()) ||
-        report.title.toLowerCase().includes(search.toLowerCase()) ||
-        report.department.toLowerCase().includes(search.toLowerCase()) ||
-        report.id.toLowerCase().includes(search.toLowerCase()) ||
-        report.pdfFileName.toLowerCase().includes(search.toLowerCase());
+        String(report.id ?? "").toLowerCase().includes(searchValue) ||
+        String(report.title ?? "").toLowerCase().includes(searchValue) ||
+        String(report.department ?? "").toLowerCase().includes(searchValue) ||
+        String(report.postedBy ?? "").toLowerCase().includes(searchValue);
 
       const matchesStatus =
-        filter === "All" || report.status === filter;
+        filter === "All" ||
+        report.status?.toUpperCase() === filter.toUpperCase();
 
       return matchesSearch && matchesStatus;
     });
   }, [reports, search, filter]);
 
-  const handleMarkReviewed = () => {
-    if (!selectedReport) return;
+  // Open PDF using authenticated backend endpoint
+  const handleOpenPDF = async (reportId) => {
+    const token = localStorage.getItem("token");
 
-    setReports((previous) =>
-      previous.map((report) =>
-        report.id === selectedReport.id
-          ? {
-              ...report,
-              status: "Reviewed",
-              adminResponse: adminResponse,
-            }
-          : report
-      )
-    );
+    const newTab = window.open("about:blank", "_blank");
 
-    setSelectedReport(null);
-    setAdminResponse("");
+    if (!newTab) {
+      setPdfError("Please allow pop-ups to open the PDF.");
+      return;
+    }
+
+    setPdfLoading(true);
+    setPdfError("");
+
+    try {
+      const response = await fetch(
+        API_ENDPOINTS.fileRetrieve(reportId),
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${token}`,
+          },
+        }
+      );
+
+      if (!response.ok) {
+        throw new Error(`Unable to open PDF (${response.status}).`);
+      }
+
+      const blob = await response.blob();
+
+      if (
+        blob.type &&
+        blob.type !== "application/pdf" &&
+        blob.type !== "application/octet-stream"
+      ) {
+        throw new Error("The server did not return a PDF file.");
+      }
+
+      const pdfUrl = URL.createObjectURL(blob);
+      newTab.location.href = pdfUrl;
+    } catch (err) {
+      newTab.close();
+      setPdfError(err.message || "Unable to open PDF.");
+    } finally {
+      setPdfLoading(false);
+    }
+  };
+
+  // Update report status in backend
+  const handleMarkReviewed = async () => {
+    if (!selectedReport || updatingStatus) return;
+
+    setUpdatingStatus(true);
+
+    try {
+      const token = localStorage.getItem("token");
+
+      const response = await fetch(
+        API_ENDPOINTS.updateReportStatus(selectedReport.id),
+        {
+          method: "PATCH",
+          headers: {
+            Authorization: `Bearer ${token}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            status: "REVIEWED",
+          }),
+        }
+      );
+
+      const responseData = await response.json().catch(() => null);
+
+      if (!response.ok) {
+        throw new Error(
+          responseData?.message || "Unable to update report status."
+        );
+      }
+
+      const updatedReport = {
+        ...selectedReport,
+        status: "REVIEWED",
+      };
+
+      setReports((previous) =>
+        previous.map((report) =>
+          report.id === selectedReport.id
+            ? updatedReport
+            : report
+        )
+      );
+
+      setSelectedReport(updatedReport);
+    } catch (err) {
+      console.error("Update status error:", err);
+      alert(err.message || "Failed to update report status.");
+    } finally {
+      setUpdatingStatus(false);
+    }
   };
 
   return (
@@ -189,107 +275,116 @@ function BODReports() {
               className="border border-gray-300 rounded-lg px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-green-500"
             >
               <option value="All">All Statuses</option>
-              <option value="Pending">Pending</option>
-              <option value="Reviewed">Reviewed</option>
+              <option value="PENDING">Pending</option>
+              <option value="REVIEWED">Reviewed</option>
             </select>
           </div>
         </div>
 
-        {/* Table */}
-        <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead className="bg-gray-50">
-              <tr>
-                {[
-                  "Report ID",
-                  "BOD Member",
-                  "Department",
-                  "Report Title",
-                  "PDF File",
-                  "Submitted Date",
-                  "Status",
-                  "Action",
-                ].map((heading) => (
-                  <th
-                    key={heading}
-                    className="px-5 py-4 text-xs font-semibold text-gray-500 uppercase whitespace-nowrap"
-                  >
-                    {heading}
-                  </th>
-                ))}
-              </tr>
-            </thead>
-
-            <tbody className="divide-y divide-gray-100">
-              {filteredReports.map((report) => (
-                <tr key={report.id} className="hover:bg-gray-50">
-                  <td className="px-5 py-4 text-sm font-medium text-gray-700">
-                    {report.id}
-                  </td>
-
-                  <td className="px-5 py-4 text-sm text-gray-700 whitespace-nowrap">
-                    {report.member}
-                  </td>
-
-                  <td className="px-5 py-4 text-sm text-gray-600">
-                    {report.department}
-                  </td>
-
-                  <td className="px-5 py-4 text-sm text-gray-700 whitespace-nowrap">
-                    {report.title}
-                  </td>
-
-                  <td className="px-5 py-4">
-                    <div className="flex items-center gap-2 text-sm text-gray-600 whitespace-nowrap">
-                      <FileText size={17} className="text-red-500" />
-                      PDF
-                    </div>
-                  </td>
-
-                  <td className="px-5 py-4 text-sm text-gray-600 whitespace-nowrap">
-                    {report.date}
-                  </td>
-
-                  <td className="px-5 py-4">
-                    <span
-                      className={`px-3 py-1 rounded-full text-xs font-medium ${
-                        report.status === "Pending"
-                          ? "bg-orange-100 text-orange-700"
-                          : "bg-green-100 text-green-700"
-                      }`}
-                    >
-                      {report.status}
-                    </span>
-                  </td>
-
-                  <td className="px-5 py-4">
-                    <button
-                      onClick={() => {
-                        setSelectedReport(report);
-                        setAdminResponse(report.adminResponse || "");
-                      }}
-                      className="flex items-center gap-2 text-sm font-medium text-green-700 hover:text-green-900"
-                    >
-                      <Eye size={16} />
-                      View
-                    </button>
-                  </td>
-                </tr>
-              ))}
-
-              {filteredReports.length === 0 && (
+        {/* Loading and Error */}
+        {loading ? (
+          <p className="text-center py-10 text-gray-500">
+            Loading reports...
+          </p>
+        ) : error ? (
+          <p className="text-center py-10 text-red-600">
+            {error}
+          </p>
+        ) : (
+          <div className="overflow-x-auto">
+            <table className="w-full text-left">
+              <thead className="bg-gray-50">
                 <tr>
-                  <td
-                    colSpan="8"
-                    className="text-center py-10 text-gray-500 text-sm"
-                  >
-                    No reports found.
-                  </td>
+                  {[
+                    "Report ID",
+                    "BOD Member",
+                    "Department",
+                    "Report Title",
+                    "Submitted Date",
+                    "Status",
+                    "Action",
+                  ].map((heading) => (
+                    <th
+                      key={heading}
+                      className="px-5 py-4 text-xs font-semibold text-gray-500 uppercase whitespace-nowrap"
+                    >
+                      {heading}
+                    </th>
+                  ))}
                 </tr>
-              )}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+
+              <tbody className="divide-y divide-gray-100">
+                {filteredReports.map((report) => {
+                  const isPending =
+                    report.status?.toUpperCase() === "PENDING";
+
+                  return (
+                    <tr key={report.id} className="hover:bg-gray-50">
+                      <td className="px-5 py-4 text-sm font-medium text-gray-700">
+                        {report.id}
+                      </td>
+
+                      <td className="px-5 py-4 text-sm text-gray-700 whitespace-nowrap">
+                        {report.postedBy || "N/A"}
+                      </td>
+
+                      <td className="px-5 py-4 text-sm text-gray-600">
+                        {report.department || "N/A"}
+                      </td>
+
+                      <td className="px-5 py-4 text-sm text-gray-700 whitespace-nowrap">
+                        {report.title || "N/A"}
+                      </td>
+
+                      <td className="px-5 py-4 text-sm text-gray-600 whitespace-nowrap">
+                        {report.date
+                          ? new Date(report.date).toLocaleDateString("en-GB")
+                          : "N/A"}
+                      </td>
+
+                      <td className="px-5 py-4">
+                        <span
+                          className={`px-3 py-1 rounded-full text-xs font-medium ${
+                            isPending
+                              ? "bg-orange-100 text-orange-700"
+                              : "bg-green-100 text-green-700"
+                          }`}
+                        >
+                          {isPending ? "Pending" : "Reviewed"}
+                        </span>
+                      </td>
+
+                      <td className="px-5 py-4">
+                        <button
+                          onClick={() => {
+                            setSelectedReport(report);
+                            setPdfError("");
+                          }}
+                          className="flex items-center gap-2 text-sm font-medium text-green-700 hover:text-green-900"
+                        >
+                          <Eye size={16} />
+                          View
+                        </button>
+                      </td>
+                    </tr>
+                  );
+                })}
+
+                {filteredReports.length === 0 && (
+                  <tr>
+                    <td
+                      colSpan="7"
+                      className="text-center py-10 text-gray-500 text-sm"
+                    >
+                      No reports found.
+                    </td>
+                  </tr>
+                )}
+              </tbody>
+            </table>
+          </div>
+        )}
       </div>
 
       {/* Report Details Modal */}
@@ -320,7 +415,7 @@ function BODReports() {
               <div>
                 <p className="text-xs text-gray-500">BOD Member</p>
                 <p className="font-semibold text-gray-800">
-                  {selectedReport.member}
+                  {selectedReport.postedBy || "N/A"}
                 </p>
               </div>
 
@@ -328,31 +423,31 @@ function BODReports() {
                 <div>
                   <p className="text-xs text-gray-500">Department</p>
                   <p className="text-sm font-medium">
-                    {selectedReport.department}
+                    {selectedReport.department || "N/A"}
                   </p>
                 </div>
 
                 <div>
                   <p className="text-xs text-gray-500">Submitted Date</p>
                   <p className="text-sm font-medium">
-                    {selectedReport.date}
+                    {selectedReport.date
+                      ? new Date(selectedReport.date).toLocaleDateString("en-GB")
+                      : "N/A"}
                   </p>
                 </div>
               </div>
 
-              {selectedReport.reportType === "Notice-related" && (
-                <div>
-                  <p className="text-xs text-gray-500">Related Notice</p>
-                  <p className="text-sm font-medium text-gray-800">
-                    {selectedReport.relatedNotice}
-                  </p>
-                </div>
-              )}
-
               <div>
                 <p className="text-xs text-gray-500">Report Title</p>
                 <p className="font-semibold text-gray-800">
-                  {selectedReport.title}
+                  {selectedReport.title || "N/A"}
+                </p>
+              </div>
+
+              <div>
+                <p className="text-xs text-gray-500">Description</p>
+                <p className="text-sm text-gray-700 whitespace-pre-wrap">
+                  {selectedReport.description || "No description provided."}
                 </p>
               </div>
 
@@ -367,44 +462,59 @@ function BODReports() {
                     <FileText size={28} className="text-red-500 shrink-0" />
                     <div className="min-w-0">
                       <p className="text-sm font-medium text-gray-800 truncate">
-                        {selectedReport.pdfFileName}
+                        Report #{selectedReport.id}
                       </p>
                       <p className="text-xs text-gray-500">
-                        PDF Document · Sample reference
+                        PDF Document
                       </p>
                     </div>
                   </div>
 
                   <button
                     type="button"
-                    disabled
-                    title="PDF preview will be available after backend integration"
-                    className="flex items-center gap-1 text-gray-400 text-sm cursor-not-allowed"
+                    onClick={() => handleOpenPDF(selectedReport.id)}
+                    disabled={pdfLoading}
+                    className="flex items-center gap-1 text-green-700 hover:text-green-900 text-sm font-medium disabled:opacity-50"
                   >
                     <Download size={16} />
-                    <span className="hidden sm:inline">Download</span>
+                    <span>
+                      {pdfLoading ? "Opening..." : "Open PDF"}
+                    </span>
                   </button>
                 </div>
 
-                <p className="text-xs text-gray-400 mt-2">
-                  Actual PDF preview and download will be connected when file
-                  storage is implemented.
-                </p>
+                {pdfError && (
+                  <p className="text-xs text-red-600 mt-2">
+                    {pdfError}
+                  </p>
+                )}
               </div>
 
-              {/* Previous Admin Response */}
-              {selectedReport.adminResponse && (
-                <div>
-                  <p className="text-xs text-gray-500 mb-2">
-                    Previous Admin Response
-                  </p>
-                  <p className="bg-green-50 text-green-800 p-3 rounded-lg text-sm">
-                    {selectedReport.adminResponse}
-                  </p>
-                </div>
-              )}
-            </div>
+              {/* Status */}
+              <div className="border-t border-gray-100 pt-4">
+                <p className="text-xs text-gray-500 mb-2">
+                  Report Status
+                </p>
 
+                {selectedReport.status?.toUpperCase() === "PENDING" ? (
+                  <button
+                    onClick={handleMarkReviewed}
+                    disabled={updatingStatus}
+                    className="flex items-center justify-center gap-2 bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-lg text-sm font-medium disabled:opacity-50"
+                  >
+                    <CheckCircle size={16} />
+                    {updatingStatus
+                      ? "Updating..."
+                      : "Mark as Reviewed"}
+                  </button>
+                ) : (
+                  <div className="flex items-center gap-2 text-green-700 text-sm font-medium">
+                    <CheckCircle size={18} />
+                    Report Reviewed
+                  </div>
+                )}
+              </div>
+            </div>
           </div>
         </div>
       )}

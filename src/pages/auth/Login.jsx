@@ -26,12 +26,15 @@ function Login() {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          email: email,
-          password: password,
+          email,
+          password,
         }),
       });
 
       const data = await response.json();
+
+      // Check the actual backend response
+      console.log("LOGIN API RESPONSE:", data);
 
       if (!response.ok) {
         throw new Error(
@@ -39,21 +42,78 @@ function Login() {
         );
       }
 
-      // Store authentication token if returned by API
-      if (data.token) {
-        localStorage.setItem("token", data.token);
-      } else if (data.accessToken) {
-        localStorage.setItem("token", data.accessToken);
+      // Handle common response structures
+      const payload = data.data || data;
+
+      const user =
+        payload.user ||
+        data.user ||
+        payload;
+
+      // Get role from the user or response
+      let roleValue =
+        user.role ||
+        user.roleName ||
+        user.userRole ||
+        payload.role ||
+        data.role;
+
+      // Support role objects such as { name: "ADMIN" }
+      if (typeof roleValue === "object" && roleValue !== null) {
+        roleValue = roleValue.name || roleValue.role;
       }
 
-      // Redirect to Admin Dashboard
-      navigate("/admin");
+      const role = String(roleValue || "")
+        .toUpperCase()
+        .trim();
+
+      console.log("Logged-in user:", user);
+      console.log("Detected role:", role);
+
+      // Validate role before saving login information
+      if (!["ADMIN", "BOD", "VIEWER", "VIEWERS"].includes(role)) {
+        throw new Error(
+          `Invalid or missing user role: ${role || "Not provided"}`
+        );
+      }
+
+      // Store user information
+      localStorage.setItem("user", JSON.stringify(user));
+
+      // Store token if provided
+      const token = payload.token || payload.accessToken ||
+                    data.token || data.accessToken;
+
+      if (token) {
+        localStorage.setItem("token", token);
+      }
+
+      // Redirect based on role
+      switch (role) {
+        case "ADMIN":
+          navigate("/admin", { replace: true });
+          break;
+
+        case "BOD":
+          navigate("/bod", { replace: true });
+          break;
+
+        case "VIEWER":
+        case "VIEWERS":
+          navigate("/", { replace: true });
+          break;
+
+        default:
+          break;
+      }
 
     } catch (err) {
       console.error("Login error:", err);
-      setError(
-        err.message || "Unable to connect to the server."
-      );
+
+      localStorage.removeItem("user");
+      localStorage.removeItem("token");
+
+      setError(err.message || "Unable to connect to the server.");
     } finally {
       setLoading(false);
     }
@@ -72,7 +132,6 @@ function Login() {
         </div>
 
         <form onSubmit={handleLogin}>
-
           <div className="login-field">
             <label>Email</label>
 
@@ -120,7 +179,6 @@ function Login() {
           >
             {loading ? "Logging in..." : "Login"}
           </button>
-
         </form>
 
         <div className="login-footer">
