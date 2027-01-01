@@ -11,7 +11,7 @@ import AdminDashboard from "./pages/admin/AdminDashboard";
 import PublishNotice from "./pages/admin/PublishNotice";
 import BODReports from "./pages/admin/BODReports";
 import NoticeViewer from "./pages/admin/NoticeViewer";
-
+import "./App.css";
 import BODLayout from "./components/bod/BODLayout";
 import BODDashboard from "./pages/bod/BODDashboard";
 import ReviewNotices from "./pages/bod/ReviewNotices";

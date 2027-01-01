@@ -1,20 +1,32 @@
+/* =========================================
+   TEXAS INTERNATIONAL COLLEGE - LOGIN THEME
+   Dark Purple + Violet + Pink + Gold
+   ========================================= */
+
 .login-page {
     min-height: 100vh;
     display: flex;
     justify-content: center;
     align-items: center;
-    background: #f1f5f9;
+    background: radial-gradient(circle at top right, rgba(125, 45, 170, 0.18), transparent 35%), radial-gradient(circle at bottom left, rgba(190, 45, 130, 0.13), transparent 35%), #10091d;
     padding: 20px;
 }
+
+
+/* Login card */
 
 .login-card {
     width: 100%;
     max-width: 440px;
-    background: white;
+    background: linear-gradient(145deg, #29183d, #1b102b);
     padding: 40px;
-    border-radius: 16px;
-    box-shadow: 0 10px 35px rgba(0, 0, 0, 0.10);
+    border-radius: 18px;
+    border: 1px solid rgba(231, 182, 92, 0.5);
+    box-shadow: 0 0 25px rgba(130, 40, 190, 0.15), 0 15px 40px rgba(0, 0, 0, 0.4);
 }
+
+
+/* Login header */
 
 .login-header {
     text-align: center;
@@ -28,15 +40,20 @@
 
 .login-header h1 {
     font-size: 28px;
-    color: #00391f;
+    color: #e7b65c;
     margin: 0 0 8px;
+    font-weight: 700;
 }
 
 .login-header p {
-    color: #64748b;
+    color: #c0b1d0;
     margin: 0;
     font-size: 15px;
+    line-height: 1.6;
 }
+
+
+/* Form fields */
 
 .login-field {
     margin-bottom: 22px;
@@ -45,7 +62,7 @@
 .login-field label {
     display: block;
     margin-bottom: 9px;
-    color: #1e293b;
+    color: #f8f4ff;
     font-weight: 600;
     font-size: 14px;
 }
@@ -53,17 +70,27 @@
 .login-field input {
     width: 100%;
     padding: 13px 14px;
-    border: 1px solid #cbd5e1;
+    background: #170d26;
+    color: #ffffff;
+    border: 1px solid rgba(190, 150, 220, 0.35);
     border-radius: 8px;
     font-size: 14px;
     outline: none;
     box-sizing: border-box;
+    transition: 0.3s ease;
+}
+
+.login-field input::placeholder {
+    color: #9585a8;
 }
 
 .login-field input:focus {
-    border-color: #006633;
-    box-shadow: 0 0 0 3px rgba(0, 102, 51, 0.1);
+    border-color: #a044e8;
+    box-shadow: 0 0 0 3px rgba(160, 68, 232, 0.15);
 }
+
+
+/* Password field */
 
 .password-wrapper {
     position: relative;
@@ -80,10 +107,17 @@
     transform: translateY(-50%);
     border: none;
     background: none;
-    color: #006633;
+    color: #e05aab;
     cursor: pointer;
     font-weight: 600;
 }
+
+.toggle-password:hover {
+    color: #e7b65c;
+}
+
+
+/* Remember me and options */
 
 .login-options {
     display: flex;
@@ -95,26 +129,45 @@
     display: flex;
     align-items: center;
     gap: 8px;
-    color: #475569;
+    color: #c0b1d0;
     font-size: 14px;
 }
+
+
+/* Login button */
 
 .login-submit {
     width: 100%;
     padding: 14px;
-    background: #00391f;
+    background: linear-gradient(110deg, #7025d7, #d52c91);
     color: white;
-    border: none;
-    border-radius: 8px;
+    border: 1px solid #e7b65c;
+    border-radius: 9px;
     font-size: 16px;
     font-weight: 600;
     cursor: pointer;
-    transition: 0.3s;
+    transition: all 0.3s ease;
+    box-shadow: 0 5px 18px rgba(180, 50, 180, 0.2);
 }
 
 .login-submit:hover {
-    background: #006633;
+    background: linear-gradient(110deg, #842eea, #e43b9f);
+    box-shadow: 0 0 22px rgba(190, 65, 210, 0.35);
+    transform: translateY(-2px);
 }
+
+.login-submit:active {
+    transform: translateY(0);
+}
+
+.login-submit:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    transform: none;
+}
+
+
+/* Footer */
 
 .login-footer {
     text-align: center;
@@ -123,31 +176,38 @@
 
 .login-footer a {
     text-decoration: none;
-    color: #006633;
+    color: #e7b65c;
     font-size: 14px;
     font-weight: 600;
+    transition: 0.3s;
 }
 
 .login-footer a:hover {
+    color: #e05aab;
     text-decoration: underline;
 }
 
-@media (max-width: 480px) {
-    .login-card {
-        padding: 28px 22px;
-    }
-}
+
+/* Error message */
 
 .login-error {
-    background: #fee2e2;
-    color: #b91c1c;
+    background: rgba(185, 28, 28, 0.15);
+    color: #ff8c9b;
+    border: 1px solid rgba(255, 100, 120, 0.3);
     padding: 12px;
     border-radius: 8px;
     font-size: 14px;
     margin-bottom: 18px;
 }
 
-.login-submit:disabled {
-    opacity: 0.6;
-    cursor: not-allowed;
+
+/* Responsive */
+
+@media (max-width: 480px) {
+    .login-card {
+        padding: 28px 22px;
+    }
+    .login-header h1 {
+        font-size: 25px;
+    }
 }

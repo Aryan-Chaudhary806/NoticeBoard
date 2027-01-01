@@ -161,3 +161,207 @@
         border-right-color: var(--border);
     }
 }
+
+
+/* ==================================
+   TEXAS INTERNATIONAL COLLEGE THEME
+   ================================== */
+
+:root {
+    --bg-main: #10091d;
+    --bg-secondary: #1b102b;
+    --bg-card: #241536;
+    --bg-card-hover: #2d1a42;
+    --border-color: rgba(212, 165, 86, 0.28);
+    --primary: #8525e8;
+    --pink: #d52c91;
+    --gold: #e7b65c;
+    --text-main: #f8f4ff;
+    --text-muted: #b9accb;
+}
+
+
+/* Main application background */
+
+body {
+    background: var(--bg-main) !important;
+    color: var(--text-main);
+}
+
+
+/* Main page containers */
+
+main,
+.dashboard-container,
+.page-container {
+    background: transparent;
+    color: var(--text-main);
+}
+
+
+/* White and light backgrounds */
+
+.bg-white,
+.bg-gray-50,
+.bg-gray-100,
+.bg-slate-50,
+.bg-slate-100 {
+    background: var(--bg-secondary) !important;
+    color: var(--text-main) !important;
+}
+
+
+/* Cards and panels */
+
+.bg-white.rounded,
+.bg-white.rounded-lg,
+.bg-white.rounded-xl,
+.bg-white.rounded-2xl,
+[class*="shadow"].bg-white {
+    background: linear-gradient( 145deg, #29183d, #1c102d) !important;
+    border: 1px solid var(--border-color) !important;
+    color: var(--text-main) !important;
+}
+
+
+/* Text colors */
+
+.text-gray-900,
+.text-gray-800,
+.text-slate-900,
+.text-slate-800 {
+    color: #f8f4ff !important;
+}
+
+.text-gray-700,
+.text-gray-600,
+.text-gray-500,
+.text-slate-600,
+.text-slate-500 {
+    color: var(--text-muted) !important;
+}
+
+
+/* Borders */
+
+.border-gray-100,
+.border-gray-200,
+.border-gray-300,
+.border-slate-100,
+.border-slate-200 {
+    border-color: var(--border-color) !important;
+}
+
+
+/* Tables */
+
+table {
+    color: var(--text-main);
+}
+
+thead,
+.bg-gray-50,
+.bg-slate-50 {
+    background: #2a193d !important;
+}
+
+tbody tr {
+    border-color: var(--border-color) !important;
+}
+
+tbody tr:hover {
+    background: #302044 !important;
+}
+
+
+/* Inputs */
+
+input,
+textarea,
+select {
+    background: #170d26 !important;
+    color: white !important;
+    border: 1px solid rgba(190, 150, 220, 0.35) !important;
+}
+
+input::placeholder,
+textarea::placeholder {
+    color: #9989ad !important;
+}
+
+
+/* Buttons */
+
+button,
+.btn-primary {
+    transition: all 0.25s ease;
+}
+
+button.bg-green-600,
+button.bg-blue-600,
+button.bg-indigo-600,
+button.bg-violet-600 {
+    background: linear-gradient( 110deg, #7025d7, #c52b91) !important;
+    color: white !important;
+    border: 1px solid var(--gold) !important;
+}
+
+button:hover {
+    filter: brightness(1.15);
+}
+
+
+/* Sidebar */
+
+aside {
+    background: #160b24 !important;
+    border-right: 1px solid var(--border-color);
+    color: var(--text-main);
+}
+
+
+/* Navigation/header */
+
+header {
+    background: #1b102b !important;
+    border-bottom: 1px solid var(--border-color);
+    color: var(--text-main);
+}
+
+
+/* Links */
+
+a {
+    color: #d5a8ff;
+}
+
+a:hover {
+    color: var(--gold);
+}
+
+
+/* Gradient heading */
+
+.theme-heading {
+    background: linear-gradient(90deg, #ffffff, #e7b65c);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+
+/* Gradient primary button */
+
+.theme-button {
+    background: linear-gradient(110deg, #7025d7, #d52c91);
+    color: white;
+    border: 1px solid var(--gold);
+    border-radius: 10px;
+    padding: 10px 22px;
+    font-weight: 600;
+    box-shadow: 0 0 15px rgba(180, 70, 220, 0.2);
+}
+
+.theme-button:hover {
+    filter: brightness(1.15);
+}
